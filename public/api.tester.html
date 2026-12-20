@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>School ERP API Tester</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    .row { display: flex; gap: .5rem; margin-bottom: .75rem; flex-wrap: wrap; }
+    input, select, textarea, button { padding: .5rem; font-family: inherit; }
+    input, select { flex: 1; min-width: 160px; }
+    textarea { width: 100%; height: 140px; font-family: ui-monospace, monospace; }
+    pre { background: #111; color: #eee; padding: 1rem; border-radius: 6px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h2>School ERP API Tester (Local)</h2>
+
+  <div class="row">
+    <input id="baseUrl" value="http://localhost:8000" placeholder="Base URL" />
+    <input id="hostHeader" value="demo.school-erp.local" placeholder="Host / Subdomain" />
+  </div>
+
+  <div class="row">
+    <input id="email" value="admin@demo.school-erp.local" placeholder="Email" />
+    <input id="password" type="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <div class="row">
+    <input id="token" placeholder="Bearer token" />
+  </div>
+
+  <div class="row">
+    <select id="method">
+      <option>GET</option>
+      <option>POST</option>
+      <option>PATCH</option>
+      <option>DELETE</option>
+    </select>
+    <input id="path" value="/api/academic-years" placeholder="/api/..." />
+    <button onclick="sendReq()">Send</button>
+  </div>
+
+  <textarea id="body" placeholder='{"name":"2026-2027"}'></textarea>
+  <pre id="output">Response will appear here...</pre>
+
+  <script>
+    const tokenEl = document.getElementById('token');
+    tokenEl.value = localStorage.getItem('erp_token') || '';
+
+    function headers(extra = {}) {
+      const h = {
+        'Accept': 'application/json',
+        'X-Tenant-Host': document.getElementById('hostHeader').value.trim(),
+        ...extra,
+      };
+      if (tokenEl.value.trim()) h['Authorization'] = 'Bearer ' + tokenEl.value.trim();
+      return h;
+    }
+
+    async function login() {
+      const res = await fetch(document.getElementById('baseUrl').value + '/api/auth/login', {
+        method: 'POST',
+        headers: headers({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (data.token) {
+        tokenEl.value = data.token;
+        localStorage.setItem('erp_token', data.token);
+      }
+      document.getElementById('output').textContent = res.status + '\n' + JSON.stringify(data, null, 2);
+    }
+
+    async function logout() {
+      const res = await fetch(document.getElementById('baseUrl').value + '/api/auth/logout', {
+        method: 'POST',
+        headers: headers(),
+      });
+      localStorage.removeItem('erp_token');
+      tokenEl.value = '';
+      document.getElementById('output').textContent = res.status + '\n' + (await res.text());
+    }
+
+    async function sendReq() {
+      const method = document.getElementById('method').value;
+      const rawBody = document.getElementById('body').value.trim();
+      const opts = { method, headers: headers(rawBody ? { 'Content-Type': 'application/json' } : {}) };
+      if (method !== 'GET' && rawBody) opts.body = rawBody;
+
+      const res = await fetch(document.getElementById('baseUrl').value + document.getElementById('path').value, opts);
+      const text = await res.text();
+      try {
+        document.getElementById('output').textContent = res.status + '\n' + JSON.stringify(JSON.parse(text), null, 2);
+      } catch {
+        document.getElementById('output').textContent = res.status + '\n' + text;
+      }
+    }
+  </script>
+</body>
+</html>
