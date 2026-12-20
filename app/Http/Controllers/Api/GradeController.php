@@ -12,16 +12,15 @@ use Illuminate\Validation\Rule;
 class GradeController extends TenantCrudController
 {
     protected string $table = 'grades';
-    protected string $orderBy = 'graded_on';
+    protected string $orderBy = 'created_at';
     protected string $orderDirection = 'desc';
     protected array $fillable = [
-        'enrollment_id',
+        'student_id',
         'term_id',
         'subject_id',
         'score',
-        'coefficient',
-        'assessment_type',
-        'graded_on',
+        'max_score',
+        'graded_by_user_id',
     ];
 
     public function index()
@@ -35,25 +34,26 @@ class GradeController extends TenantCrudController
         $data = $request->validated();
 
         $request->validate([
-            'enrollment_id' => [Rule::exists('enrollments', 'id')->where('tenant_id', $tenantId)],
+            'student_id' => [Rule::exists('students', 'id')->where('tenant_id', $tenantId)],
             'term_id' => [Rule::exists('terms', 'id')->where('tenant_id', $tenantId)],
             'subject_id' => [Rule::exists('subjects', 'id')->where('tenant_id', $tenantId)],
+            'graded_by_user_id' => ['nullable', Rule::exists('users', 'id')->where('tenant_id', $tenantId)],
         ]);
 
         $id = (string) Str::uuid();
+        $now = now();
 
         DB::table('grades')->insert([
             'id' => $id,
             'tenant_id' => $tenantId,
-            'enrollment_id' => $data['enrollment_id'],
+            'student_id' => $data['student_id'],
             'term_id' => $data['term_id'],
             'subject_id' => $data['subject_id'],
             'score' => $data['score'],
-            'coefficient' => $data['coefficient'] ?? 1.0,
-            'assessment_type' => $data['assessment_type'],
-            'graded_on' => $data['graded_on'],
-            'created_at' => now(),
-            'updated_at' => now(),
+            'max_score' => $data['max_score'] ?? 20,
+            'graded_by_user_id' => $data['graded_by_user_id'] ?? $request->user()?->id,
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         $record = DB::table('grades')

@@ -12,7 +12,15 @@ class SetTenantContext
     public function handle(Request $request, Closure $next): Response
     {
         $host = $request->getHost();
-        $subdomain = explode('.', $host)[0] ?? null;
+        $headerTenant = trim((string) $request->header('X-Tenant', ''));
+
+        if ($headerTenant !== '') {
+            $subdomain = $headerTenant;
+        } elseif (app()->environment('local') && in_array($host, ['localhost', '127.0.0.1'], true)) {
+            $subdomain = 'demo';
+        } else {
+            $subdomain = explode('.', $host)[0] ?? null;
+        }
 
         if (! $subdomain) {
             return response()->json(['message' => 'Tenant subdomain required'], 400);

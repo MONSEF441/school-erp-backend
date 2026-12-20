@@ -12,15 +12,14 @@ use Illuminate\Validation\Rule;
 class AttendanceController extends TenantCrudController
 {
     protected string $table = 'attendance_records';
-    protected string $orderBy = 'recorded_on';
+    protected string $orderBy = 'attendance_date';
     protected string $orderDirection = 'desc';
     protected array $fillable = [
-        'enrollment_id',
-        'term_id',
-        'recorded_on',
+        'student_id',
+        'timetable_slot_id',
+        'attendance_date',
         'status',
-        'minutes_late',
-        'note',
+        'notes',
     ];
 
     public function index()
@@ -34,23 +33,23 @@ class AttendanceController extends TenantCrudController
         $data = $request->validated();
 
         $request->validate([
-            'enrollment_id' => [Rule::exists('enrollments', 'id')->where('tenant_id', $tenantId)],
-            'term_id' => [Rule::exists('terms', 'id')->where('tenant_id', $tenantId)],
+            'student_id' => [Rule::exists('students', 'id')->where('tenant_id', $tenantId)],
+            'timetable_slot_id' => ['nullable', Rule::exists('timetable_slots', 'id')->where('tenant_id', $tenantId)],
         ]);
 
         $id = (string) Str::uuid();
+        $now = now();
 
         DB::table('attendance_records')->insert([
             'id' => $id,
             'tenant_id' => $tenantId,
-            'enrollment_id' => $data['enrollment_id'],
-            'term_id' => $data['term_id'],
-            'recorded_on' => $data['recorded_on'],
+            'student_id' => $data['student_id'],
+            'timetable_slot_id' => $data['timetable_slot_id'] ?? null,
+            'attendance_date' => $data['attendance_date'],
             'status' => $data['status'],
-            'minutes_late' => $data['minutes_late'] ?? null,
-            'note' => $data['note'] ?? null,
-            'created_at' => now(),
-            'updated_at' => now(),
+            'notes' => $data['notes'] ?? null,
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         $record = DB::table('attendance_records')

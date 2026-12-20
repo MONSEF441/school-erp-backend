@@ -15,12 +15,11 @@ class StoreAttendanceRecordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'enrollment_id' => ['required', 'uuid'],
-            'term_id' => ['required', 'uuid'],
-            'recorded_on' => ['required', 'date'],
+            'student_id' => ['required', 'uuid'],
+            'timetable_slot_id' => ['nullable', 'uuid'],
+            'attendance_date' => ['required', 'date'],
             'status' => ['required', 'string', Rule::in(['present', 'absent', 'late', 'excused'])],
-            'minutes_late' => ['nullable', 'integer', 'min:0', 'max:300'],
-            'note' => ['nullable', 'string', 'max:500'],
+            'notes' => ['nullable', 'string', 'max:500'],
         ];
     }
 }

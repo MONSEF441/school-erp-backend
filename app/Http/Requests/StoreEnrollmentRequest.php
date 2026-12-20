@@ -17,8 +17,7 @@ class StoreEnrollmentRequest extends FormRequest
         return [
             'student_id' => ['required', 'uuid'],
             'academic_year_id' => ['required', 'uuid'],
-            'class_section_id' => ['required', 'uuid'],
-            'enrolled_on' => ['required', 'date'],
+            'class_id' => ['required', 'uuid'],
             'status' => ['sometimes', 'string', Rule::in(['active', 'transferred', 'withdrawn', 'graduated'])],
         ];
     }

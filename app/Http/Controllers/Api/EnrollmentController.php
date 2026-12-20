@@ -12,13 +12,12 @@ use Illuminate\Validation\Rule;
 class EnrollmentController extends TenantCrudController
 {
     protected string $table = 'enrollments';
-    protected string $orderBy = 'enrolled_on';
+    protected string $orderBy = 'created_at';
     protected string $orderDirection = 'desc';
     protected array $fillable = [
         'student_id',
         'academic_year_id',
-        'class_section_id',
-        'enrolled_on',
+        'class_id',
         'status',
     ];
 
@@ -35,7 +34,7 @@ class EnrollmentController extends TenantCrudController
         $request->validate([
             'student_id' => [Rule::exists('students', 'id')->where('tenant_id', $tenantId)],
             'academic_year_id' => [Rule::exists('academic_years', 'id')->where('tenant_id', $tenantId)],
-            'class_section_id' => [Rule::exists('class_sections', 'id')->where('tenant_id', $tenantId)],
+            'class_id' => [Rule::exists('classes', 'id')->where('tenant_id', $tenantId)],
         ]);
 
         $id = (string) Str::uuid();
@@ -45,8 +44,7 @@ class EnrollmentController extends TenantCrudController
             'tenant_id' => $tenantId,
             'student_id' => $data['student_id'],
             'academic_year_id' => $data['academic_year_id'],
-            'class_section_id' => $data['class_section_id'],
-            'enrolled_on' => $data['enrolled_on'],
+            'class_id' => $data['class_id'],
             'status' => $data['status'] ?? 'active',
             'created_at' => now(),
             'updated_at' => now(),
