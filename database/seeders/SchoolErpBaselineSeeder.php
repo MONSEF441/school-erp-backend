@@ -20,10 +20,12 @@ class SchoolErpBaselineSeeder extends Seeder
         ];
 
         foreach ($plans as $plan) {
+            $planId = DB::table('plans')->where('code', $plan['code'])->value('id') ?? (string) Str::uuid();
+
             DB::table('plans')->updateOrInsert(
                 ['code' => $plan['code']],
                 [
-                    'id' => (string) Str::uuid(),
+                    'id' => $planId,
                     'name' => $plan['name'],
                     'max_students' => $plan['max_students'],
                     'max_users' => $plan['max_users'],
@@ -37,10 +39,12 @@ class SchoolErpBaselineSeeder extends Seeder
         // 2. Default roles (global)
         $roleCodes = ['school_admin', 'director', 'teacher', 'registrar', 'guardian', 'student'];
         foreach ($roleCodes as $code) {
+            $roleId = DB::table('roles')->where('code', $code)->value('id') ?? (string) Str::uuid();
+
             DB::table('roles')->updateOrInsert(
                 ['code' => $code],
                 [
-                    'id' => (string) Str::uuid(),
+                    'id' => $roleId,
                     'name' => Str::headline($code),
                     'created_at' => $now,
                     'updated_at' => $now,
@@ -63,10 +67,12 @@ class SchoolErpBaselineSeeder extends Seeder
         ];
 
         foreach ($permCodes as $code) {
+            $permId = DB::table('permissions')->where('code', $code)->value('id') ?? (string) Str::uuid();
+
             DB::table('permissions')->updateOrInsert(
                 ['code' => $code],
                 [
-                    'id' => (string) Str::uuid(),
+                    'id' => $permId,
                     'description' => Str::headline(str_replace('.', ' ', $code)),
                     'created_at' => $now,
                     'updated_at' => $now,
@@ -78,10 +84,13 @@ class SchoolErpBaselineSeeder extends Seeder
         $adminRoleId = DB::table('roles')->where('code', 'school_admin')->value('id');
         $permissionIds = DB::table('permissions')->pluck('id');
         foreach ($permissionIds as $permId) {
-            DB::table('role_permissions')->updateOrInsert([
-                'role_id' => $adminRoleId,
-                'permission_id' => $permId,
-            ]);
+            DB::table('role_permissions')->updateOrInsert(
+                [
+                    'role_id' => $adminRoleId,
+                    'permission_id' => $permId,
+                ],
+                []
+            );
         }
 
         // 5. Demo tenant + subscription + admin user
@@ -100,7 +109,7 @@ class SchoolErpBaselineSeeder extends Seeder
         );
 
         $proPlanId = DB::table('plans')->where('code', 'pro')->value('id');
-        if ($proPlanId && !DB::table('subscriptions')->where('tenant_id', $tenantId)->exists()) {
+        if ($proPlanId && ! DB::table('subscriptions')->where('tenant_id', $tenantId)->exists()) {
             DB::table('subscriptions')->insert([
                 'id' => (string) Str::uuid(),
                 'tenant_id' => $tenantId,
@@ -121,5 +130,32 @@ class SchoolErpBaselineSeeder extends Seeder
                 'updated_at' => $now,
             ]
         );
+
+        $adminUserId = DB::table('users')
+            ->where('email', 'admin@demo.school-erp.local')
+            ->value('id');
+
+        if ($adminUserId && $adminRoleId) {
+            $existingScope = DB::table('user_role_scopes')
+                ->where('tenant_id', $tenantId)
+                ->where('user_id', $adminUserId)
+                ->where('role_id', $adminRoleId)
+                ->where('scope_type', 'tenant')
+                ->whereNull('scope_id')
+                ->exists();
+
+            if (! $existingScope) {
+                DB::table('user_role_scopes')->insert([
+                    'id' => (string) Str::uuid(),
+                    'tenant_id' => $tenantId,
+                    'user_id' => $adminUserId,
+                    'role_id' => $adminRoleId,
+                    'scope_type' => 'tenant',
+                    'scope_id' => null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+            }
+        }
     }
 }
