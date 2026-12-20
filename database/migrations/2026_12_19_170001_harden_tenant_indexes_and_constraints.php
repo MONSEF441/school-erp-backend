@@ -55,14 +55,32 @@ return new class extends Migration
         DB::statement('CREATE UNIQUE INDEX IF NOT EXISTS user_role_scopes_scoped_uniq ON public.user_role_scopes (tenant_id, user_id, role_id, scope_type, scope_id) WHERE scope_id IS NOT NULL');
 
         // 5. CHECK constraints for dates, scores, times, capacities, and import counts
-        DB::statement('ALTER TABLE public.academic_years ADD CONSTRAINT academic_years_dates_chk CHECK (end_date >= start_date)');
-        DB::statement('ALTER TABLE public.terms ADD CONSTRAINT terms_dates_chk CHECK (end_date >= start_date)');
-        DB::statement('ALTER TABLE public.grades ADD CONSTRAINT grades_score_chk CHECK (score >= 0 AND max_score > 0 AND score <= max_score)');
-        DB::statement('ALTER TABLE public.time_slots ADD CONSTRAINT time_slots_range_chk CHECK (end_time > start_time AND day_of_week BETWEEN 0 AND 6)');
-        DB::statement('ALTER TABLE public.teacher_unavailabilities ADD CONSTRAINT teacher_unavail_range_chk CHECK (end_time > start_time AND day_of_week BETWEEN 0 AND 6)');
-        DB::statement('ALTER TABLE public.import_batches ADD CONSTRAINT import_batches_counts_chk CHECK (total_rows >= 0 AND processed_rows >= 0)');
-        DB::statement('ALTER TABLE public.classes ADD CONSTRAINT classes_capacity_chk CHECK (capacity IS NULL OR capacity > 0)');
-        DB::statement('ALTER TABLE public.rooms ADD CONSTRAINT rooms_capacity_chk CHECK (capacity IS NULL OR capacity > 0)');
+        $addCheckConstraint = function (string $table, string $constraint, string $definition): void {
+            DB::statement(<<<SQL
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (
+                        SELECT 1
+                        FROM pg_constraint
+                        WHERE conname = '{$constraint}'
+                          AND conrelid = 'public.{$table}'::regclass
+                    ) THEN
+                        ALTER TABLE public.{$table}
+                            ADD CONSTRAINT {$constraint} CHECK ({$definition});
+                    END IF;
+                END
+                $$;
+            SQL);
+        };
+
+        $addCheckConstraint('academic_years', 'academic_years_dates_chk', 'end_date >= start_date');
+        $addCheckConstraint('terms', 'terms_dates_chk', 'end_date >= start_date');
+        $addCheckConstraint('grades', 'grades_score_chk', 'score >= 0 AND max_score > 0 AND score <= max_score');
+        $addCheckConstraint('time_slots', 'time_slots_range_chk', 'end_time > start_time AND day_of_week BETWEEN 0 AND 6');
+        $addCheckConstraint('teacher_unavailabilities', 'teacher_unavail_range_chk', 'end_time > start_time AND day_of_week BETWEEN 0 AND 6');
+        $addCheckConstraint('import_batches', 'import_batches_counts_chk', 'total_rows >= 0 AND processed_rows >= 0');
+        $addCheckConstraint('classes', 'classes_capacity_chk', 'capacity IS NULL OR capacity > 0');
+        $addCheckConstraint('rooms', 'rooms_capacity_chk', 'capacity IS NULL OR capacity > 0');
     }
 
     public function down(): void

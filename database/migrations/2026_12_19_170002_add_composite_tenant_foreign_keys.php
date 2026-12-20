@@ -7,6 +7,42 @@ return new class extends Migration
 {
     public function up(): void
     {
+        $constraintExists = function (string $table, string $constraint): bool {
+            $row = DB::selectOne(
+                <<<'SQL'
+                    SELECT 1 AS found
+                    FROM pg_constraint
+                    WHERE conname = ?
+                      AND conrelid = ?::regclass
+                    LIMIT 1
+                SQL,
+                [$constraint, "public.{$table}"]
+            );
+
+            return $row !== null;
+        };
+
+        $addUniqueConstraint = function (string $table, string $constraint, string $columns) use ($constraintExists): void {
+            if (! $constraintExists($table, $constraint)) {
+                DB::statement("ALTER TABLE public.{$table} ADD CONSTRAINT {$constraint} UNIQUE ({$columns})");
+            }
+        };
+
+        $addForeignKey = function (
+            string $table,
+            string $constraint,
+            string $columns,
+            string $refTable,
+            string $refColumns,
+            string $onDelete
+        ) use ($constraintExists): void {
+            if (! $constraintExists($table, $constraint)) {
+                DB::statement(
+                    "ALTER TABLE public.{$table} ADD CONSTRAINT {$constraint} FOREIGN KEY ({$columns}) REFERENCES public.{$refTable} ({$refColumns}) ON DELETE {$onDelete}"
+                );
+            }
+        };
+
         // Unique (tenant_id, id) pairs required for composite FKs
         $parents = [
             'academic_years',
@@ -23,7 +59,7 @@ return new class extends Migration
         ];
 
         foreach ($parents as $table) {
-            DB::statement("ALTER TABLE public.{$table} ADD CONSTRAINT {$table}_tenant_id_id_uniq UNIQUE (tenant_id, id)");
+            $addUniqueConstraint($table, "{$table}_tenant_id_id_uniq", 'tenant_id, id');
         }
 
         // Replace single-column FKs on tenant-scoped children with composite FKs
@@ -48,18 +84,18 @@ return new class extends Migration
 
         foreach ($replacements as [$child, $oldFk, $newFk, $col, $parent]) {
             DB::statement("ALTER TABLE public.{$child} DROP CONSTRAINT IF EXISTS {$oldFk}");
-            DB::statement("ALTER TABLE public.{$child} ADD CONSTRAINT {$newFk} FOREIGN KEY (tenant_id, {$col}) REFERENCES public.{$parent} (tenant_id, id) ON DELETE CASCADE");
+            $addForeignKey($child, $newFk, "tenant_id, {$col}", $parent, 'tenant_id, id', 'CASCADE');
         }
 
         // Nullable composite FKs
         DB::statement('ALTER TABLE public.classes DROP CONSTRAINT IF EXISTS classes_filiere_id_foreign');
-        DB::statement('ALTER TABLE public.classes ADD CONSTRAINT classes_tenant_filiere_fk FOREIGN KEY (tenant_id, filiere_id) REFERENCES public.filieres (tenant_id, id) ON DELETE SET NULL');
+        $addForeignKey('classes', 'classes_tenant_filiere_fk', 'tenant_id, filiere_id', 'filieres', 'tenant_id, id', 'SET NULL');
 
         DB::statement('ALTER TABLE public.attendance_records DROP CONSTRAINT IF EXISTS attendance_records_timetable_slot_id_foreign');
-        DB::statement('ALTER TABLE public.attendance_records ADD CONSTRAINT attendance_tenant_slot_fk FOREIGN KEY (tenant_id, timetable_slot_id) REFERENCES public.timetable_slots (tenant_id, id) ON DELETE SET NULL');
+        $addForeignKey('attendance_records', 'attendance_tenant_slot_fk', 'tenant_id, timetable_slot_id', 'timetable_slots', 'tenant_id, id', 'SET NULL');
 
         DB::statement('ALTER TABLE public.timetable_slots DROP CONSTRAINT IF EXISTS timetable_slots_room_id_foreign');
-        DB::statement('ALTER TABLE public.timetable_slots ADD CONSTRAINT timetable_tenant_room_fk FOREIGN KEY (tenant_id, room_id) REFERENCES public.rooms (tenant_id, id) ON DELETE SET NULL');
+        $addForeignKey('timetable_slots', 'timetable_tenant_room_fk', 'tenant_id, room_id', 'rooms', 'tenant_id, id', 'SET NULL');
     }
 
     public function down(): void
