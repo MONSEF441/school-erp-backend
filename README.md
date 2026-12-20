@@ -1,7 +1,7 @@
-
 ### 1. Clone & Configure Environment
+
 ```bash
-git clone [https://github.com/MONSEF441/school-erp-backend.git](https://github.com/MONSEF441/school-erp-backend.git)
+git clone https://github.com/MONSEF441/school-erp-backend.git
 cd school-erp-backend
 cp .env.example .env
 
@@ -52,9 +52,5 @@ docker run --rm --network school-erp-net -v "${PWD}:/app" -w /app \
 ```bash
 docker run --rm --network school-erp-net -v "${PWD}:/app" -w /app \
   school-erp-php84-pg php artisan test
-
-```
-
-```
 
 ```
