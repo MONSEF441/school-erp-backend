@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School ERP – Demo Frontend</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1b2133;--mut:#6b7389;--line:#e4e7f0;--pri:#3b5bdb;--pri-ink:#fff;--ok:#2b8a3e;--okbg:#e6f4ea;--bad:#c92a2a;--badbg:#fdeaea;--warn:#b26b00;--warnbg:#fff3dc;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#12151f;--card:#1b2030;--ink:#e8ebf5;--mut:#9099b3;--line:#2b3247;--pri:#748ffc;--pri-ink:#10142a;--ok:#69db7c;--okbg:#17321f;--bad:#ff8787;--badbg:#3a1c1c;--warn:#ffc078;--warnbg:#3a2c14;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+.btn{background:var(--pri);color:var(--pri-ink);border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.sm{padding:4px 9px;font-size:12px}.btn.danger{background:var(--badbg);color:var(--bad)}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;width:100%;max-width:400px}
+.panel h1{margin:0 0 2px;font-size:20px}.hint{color:var(--mut);font-size:12px}
+#app{display:none;min-height:100vh}#app.on{display:flex}
+aside{width:224px;background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+aside h2{font-size:15px;margin:2px 8px 10px}
+#nav{flex:1;overflow:auto}
+.grp{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:14px 10px 4px}
+.grp:first-child{padding-top:2px}
+aside a{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:7px;cursor:pointer;color:var(--ink);font-size:13px}
+aside a span{width:18px;text-align:center;font-size:14px}
+aside a:hover{background:var(--bg)}aside a.on{background:var(--pri);color:var(--pri-ink);font-weight:600}
+.me{border-top:1px solid var(--line);padding-top:10px;margin-top:8px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.me .hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{flex:1;padding:22px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap}.top h1{margin:0;font-size:20px}
+#actions{display:flex;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--line)}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-bad{background:var(--badbg);color:var(--bad)}.b-warn{background:var(--warnbg);color:var(--warn)}
+.empty{padding:28px;text-align:center;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.stat b{display:block;font-size:26px}.stat span{color:var(--mut);font-size:12px}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line);margin:10px 0}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(440px,92vw);padding:20px}
+dialog::backdrop{background:#0008}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.err{background:var(--badbg);color:var(--bad);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:13px;white-space:pre-wrap}
+#toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
+code{background:var(--line);padding:1px 5px;border-radius:5px;font-size:12px}
+@media(max-width:720px){#app.on{flex-direction:column}aside{width:100%;height:auto;position:static;flex-direction:row;align-items:center;overflow:auto;padding:8px}aside h2,.grp,.me .hint{display:none}#nav{display:flex;gap:2px;overflow:auto}aside a{white-space:nowrap}.me{border:0;margin:0;padding:0}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="panel">
+    <h1>🏫 School ERP</h1>
+    <div class="hint">Demo frontend for your Laravel multi-tenant API</div>
+    <form id="lf">
+      <label>API base URL <span class="hint">(host's first subdomain = tenant)</span></label>
+      <input id="base" value="http://demo.school-erp.local:8000/api" required>
+      <label>Email</label><input id="email" type="email" autocomplete="username">
+      <label>Password</label><input id="pw" type="password" autocomplete="current-password">
+      <div id="lerr" class="err" hidden></div>
+      <div class="row" style="justify-content:space-between">
+        <button type="button" class="btn ghost" id="demoBtn">Try demo mode</button>
+        <button class="btn">Sign in</button>
+      </div>
+    </form>
+    <p class="hint" style="margin-bottom:0">Demo mode uses in-memory sample data, no backend needed. For live mode, add this page's origin to <code>CORS_ALLOWED_ORIGINS</code>.</p>
+  </div>
+</div>
+
+<div id="app">
+  <aside>
+    <h2>🏫 School ERP</h2>
+    <div id="nav"></div>
+    <div class="me"><div class="hint" id="who"></div><button class="btn ghost sm" id="out">Sign out</button></div>
+  </aside>
+  <main><div class="top"><h1 id="title"></h1><div id="actions"></div></div><div id="view"></div></main>
+</div>
+
+<dialog id="dlg"><form id="df" method="dialog"><h3 id="dt" style="margin:0 0 4px"></h3><div id="fields"></div><div id="derr" class="err" hidden></div>
+  <div class="row"><button type="button" class="btn ghost" id="dc">Cancel</button><button class="btn">Save</button></div></form></dialog>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>crypto.randomUUID(), today=()=>new Date().toISOString().slice(0,10);
+const S={base:'',token:'',demo:false,view:'dashboard',d:{},cache:{},user:null};
+const CACHE_TTL=30000;
+const inflight={};
+
+/* ---------- resource definitions (mirrors routes/api.php + validation rules) ---------- */
+const STATUS={attendance:['present','absent','late','excused'],enrollment:['active','transferred','withdrawn','graduated']};
+const R={
+ years:{label:'Academic Years',path:'/academic-years',cols:['name','start_date','end_date','is_current'],edit:true,
+  fields:[['name','text',1],['start_date','date',1],['end_date','date',1],['is_current','bool']]},
+ terms:{label:'Terms',path:'/terms',cols:['name','academic_year_id','start_date','end_date','is_current'],edit:true,
+  fields:[['academic_year_id','sel:years',1],['name','text',1],['start_date','date',1],['end_date','date',1],['is_current','bool']]},
+ enrollments:{label:'Enrollments',path:'/enrollments',cols:['student_name','student_id','academic_year_id','class_section_id','enrolled_on','status'],
+  fields:[['student_id','uuid',1],['academic_year_id','sel:years',1],['class_section_id','uuid',1],['enrolled_on','date',1],['status',STATUS.enrollment]]},
+ grades:{label:'Grades',path:'/grades',cols:['enrollment_id','term_id','subject_id','score','coefficient','assessment_type','graded_on'],
+  fields:[['enrollment_id','sel:enrollments',1],['term_id','sel:terms',1],['subject_id','subject',1],['score','num:0:20:0.25',1],['coefficient','num:0.5:10:0.5'],['assessment_type','text',1],['graded_on','date',1]]},
+ attendance:{label:'Attendance',path:'/attendance-records',cols:['enrollment_id','term_id','recorded_on','status','minutes_late','note'],
+  fields:[['enrollment_id','sel:enrollments',1],['term_id','sel:terms',1],['recorded_on','date',1],['status',STATUS.attendance,1],['minutes_late','num:0:300:1'],['note','text']]},
+ imports:{label:'Import Batches',path:'/import-batches',cols:['source_type','status','total_rows','processed_rows','created_at'],paged:1,
+  fields:[['entity_type','text',1],['source_filename','text',1]]},
+ audit:{label:'Audit Logs',path:'/audit-logs',paged:1,readonly:1}
+};
+const GROUPS=[['Overview',[['dashboard','Dashboard','📊']]],
+ ['Academics',[['years','Academic Years','📅'],['terms','Terms','🗓️']]],
+ ['Students',[['enrollments','Enrollments','🎓'],['grades','Grades','📝'],['attendance','Attendance','✅']]],
+ ['Administration',[['imports','Import Batches','📥'],['audit','Audit Logs','🔍']]]];
+const NAV=GROUPS.flatMap(g=>g[1]);
+const DEMO_SUBJ={};
+
+/* ---------- API layer ---------- */
+async function api(method,path,body){
+  if(S.demo) return mock(method,path,body);
+  const res=await fetch(S.base.replace(/\/$/,'')+path,{method,headers:{Accept:'application/json','Content-Type':'application/json',...(S.token&&{Authorization:'Bearer '+S.token})},body:body?JSON.stringify(body):undefined});
+  if(res.status===204) return null;
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok){const e=new Error(j.message||res.statusText);e.status=res.status;e.errors=j.errors;throw e}
+  return j;
+}
+function invalidateCache(keys){
+  (keys||Object.keys(R)).forEach(k=>{delete S.cache[k]});
+}
+async function list(k,{force=false}={}){
+  const r=R[k];
+  const hit=S.cache[k];
+  if(!force && hit && Date.now()-hit.at<CACHE_TTL) return hit.rows;
+  if(inflight[k]) return inflight[k];
+  inflight[k]=(async()=>{
+    const res=await api('GET',r.path);
+    const rows=Array.isArray(res)?res:(res.data||[]);
+    S.cache[k]={rows,at:Date.now()};
+    S.d[k]=rows;
+    return rows;
+  })().finally(()=>{delete inflight[k]});
+  return inflight[k];
+}
+const errText=e=>e.message+(e.errors?'\n'+Object.values(e.errors).flat().join('\n'):'');
+
+/* ---------- demo-mode in-memory backend ---------- */
+let DB=null;
+function seedDemo(){
+  const y1=uid(),y0=uid(),t1=uid(),t2=uid(),t3=uid();
+  const subj=['Mathématiques','Français','Physique','Histoire','Anglais'].map(n=>{const id=uid();DEMO_SUBJ[id]=n;return id});
+  const sec=[uid(),uid()],names=['Amina El Idrissi','Youssef Benali','Salma Tazi','Omar Alaoui','Lina Berrada','Hamza Choukri','Nour Fassi','Yassine Lahlou'];
+  const enr=names.map((n,i)=>({id:uid(),student_id:uid(),student_name:n,academic_year_id:y1,class_section_id:sec[i%2],enrolled_on:'2026-09-07',status:i==7?'transferred':'active'}));
+  const grades=[],att=[];
+  enr.forEach((e,i)=>{subj.forEach((s,j)=>grades.push({id:uid(),enrollment_id:e.id,term_id:t1,subject_id:s,score:+(8+((i*7+j*5)%11)+(i%3)*.25).toFixed(2),coefficient:j<2?3:2,assessment_type:j%2?'Exam':'Quiz',graded_on:'2026-11-'+String(5+j*3).padStart(2,'0')}));
+    for(let d=0;d<8;d++){const st=['present','present','present','late','absent','present','excused','present'][(i+d*3)%8];att.push({id:uid(),enrollment_id:e.id,term_id:t1,recorded_on:'2026-12-'+String(1+d).padStart(2,'0'),status:st,minutes_late:st=='late'?10+i:null,note:null})}});
+  const now=new Date().toISOString();
+  DB={years:[{id:y1,name:'2026-2027',start_date:'2026-09-01',end_date:'2027-06-30',is_current:true},{id:y0,name:'2025-2026',start_date:'2025-09-01',end_date:'2026-06-30',is_current:false}],
+   terms:[{id:t1,academic_year_id:y1,name:'Semestre 1',start_date:'2026-09-01',end_date:'2027-01-31',is_current:true},{id:t2,academic_year_id:y1,name:'Semestre 2',start_date:'2027-02-01',end_date:'2027-06-30',is_current:false},{id:t3,academic_year_id:y0,name:'Semestre 2 (old)',start_date:'2026-02-01',end_date:'2026-06-30',is_current:false}],
+   enrollments:enr,grades,attendance:att,
+   imports:[{id:uid(),source_type:'csv',status:'completed',total_rows:120,processed_rows:120,created_at:now}],
+   audit:[{id:uid(),action:'login',entity_type:'user',created_at:now}]};
+}
+const KEY={'/academic-years':'years','/terms':'terms','/enrollments':'enrollments','/grades':'grades','/attendance-records':'attendance','/import-batches':'imports','/audit-logs':'audit'};
+async function mock(method,path,body){
+  await new Promise(r=>setTimeout(r,120));
+  if(path==='/me') return S.user;
+  const m=path.match(/^(\/[a-z-]+)(?:\/([^/]+))?(?:\/(set-current))?$/),k=KEY[m[1]],col=DB[k],id=m[2];
+  const fail=(s,msg)=>{const e=new Error(msg);e.status=s;throw e};
+  if(method==='GET') return R[k].paged?{data:[...col].reverse()}:[...col];
+  if(method==='POST'&&m[3]){DB.terms.forEach(t=>t.is_current=false);col.find(t=>t.id===id).is_current=true;return {}}
+  if(method==='POST'){
+    const row={id:uid(),...body,created_at:new Date().toISOString()};
+    if(k==='grades'&&(body.score<0||body.score>20)) fail(422,'The score must be between 0 and 20.');
+    if(k==='imports'){row.status='pending';row.total_rows=0;row.processed_rows=0;row.source_type=/\.xlsx$/i.test(body.source_filename)?'xlsx':'csv'}
+    if(k==='enrollments'){row.student_name='Student '+row.student_id.slice(0,4);row.status??='active'}
+    if(body.is_current) col.forEach(x=>x.is_current=false);
+    col.push(row);DB.audit.push({id:uid(),action:'create',entity_type:k,created_at:row.created_at});return row;
+  }
+  if(method==='PATCH'){const r=col.find(x=>x.id===id);Object.assign(r,body);return r}
+  if(method==='DELETE'){const i=col.findIndex(x=>x.id===id);if(i<0)fail(404,'Not found');col.splice(i,1);return null}
+}
+
+/* ---------- helpers for display ---------- */
+const short=s=>String(s).slice(0,8);
+function enrLabel(e){return (e.student_name||short(e.student_id))+' · '+e.enrolled_on}
+function lookup(col,v){
+  const f={academic_year_id:()=>S.d.years?.find(x=>x.id===v)?.name,term_id:()=>S.d.terms?.find(x=>x.id===v)?.name,
+   enrollment_id:()=>{const e=S.d.enrollments?.find(x=>x.id===v);return e&&enrLabel(e)},subject_id:()=>DEMO_SUBJ[v]}[col];
+  return (f&&f())||short(v);
+}
+function cell(col,v){
+  if(v===null||v===undefined||v==='') return '<span class="hint">—</span>';
+  if(typeof v==='boolean') return v?'<span class="badge b-ok">current</span>':'<span class="hint">—</span>';
+  if(col==='status'){const c={present:'ok',active:'ok',completed:'ok',absent:'bad',failed:'bad',withdrawn:'bad',late:'warn',pending:'warn',excused:'warn',transferred:'warn'}[v]||'';return `<span class="badge b-${c}">${esc(v)}</span>`}
+  if(/_id$/.test(col)) return `<span title="${esc(v)}">${esc(lookup(col,v))}</span>`;
+  if(col==='created_at') return esc(String(v).replace('T',' ').slice(0,16));
+  return esc(typeof v==='object'?JSON.stringify(v):v);
+}
+const head=c=>c.replace(/_id$/,'').replace(/_/g,' ');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)};
+
+/* ---------- navigation & views ---------- */
+function buildNav(){
+  $('#nav').innerHTML=GROUPS.map(([g,items])=>`<div class="grp">${g}</div>`+items.map(([k,l,i])=>`<a data-v="${k}"><span>${i}</span>${l}</a>`).join('')).join('');
+}
+function syncNav(){
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view));
+}
+async function render({force=false}={}){
+  const v=S.view;
+  $('#title').textContent=NAV.find(n=>n[0]===v)[1];
+  syncNav();
+  const btns=['<button class="btn ghost sm" data-act="refresh">Refresh</button>'];
+  if(v!=='dashboard' && !R[v].readonly) btns.unshift('<button class="btn" data-act="new">+ New</button>');
+  $('#actions').innerHTML=btns.join('');
+  $('#view').innerHTML='<div class="empty">Loading…</div>';
+  try{
+    if(v==='dashboard') return await dashboard({force});
+    const r=R[v];
+    const lookupDeps=['years','terms','enrollments'].filter(k=>!R[k].paged && (!S.cache[k] || force));
+    await Promise.all([
+      list(v,{force}),
+      ...lookupDeps.filter(k=>k!==v).map(k=>list(k,{force}).catch(()=>[]))
+    ]);
+    table(v);
+  }catch(e){ if(e.status===401) return logout(); $('#view').innerHTML=`<div class="err">${esc(errText(e))}${e.status===403?'\n(Your user role does not allow this. Admin/director are needed for this resource.)':''}</div>`}
+}
+function table(v){
+  const r=R[v],rows=S.d[v]||[];
+  const cols=r.cols||(rows[0]?Object.keys(rows[0]).filter(c=>!['id','tenant_id','updated_at'].includes(c)).slice(0,6):[]);
+  if(!rows.length) return $('#view').innerHTML='<div class="card empty">No records yet.</div>';
+  const del=!r.readonly&&v!=='imports', cur=v==='terms';
+  $('#view').innerHTML=`<div class="card"><table><thead><tr>${cols.map(c=>`<th>${head(c)}</th>`).join('')}${del?'<th></th>':''}</tr></thead><tbody>${rows.map(x=>
+   `<tr>${cols.map(c=>`<td>${cell(c,x[c])}</td>`).join('')}${del?`<td style="text-align:right">${cur&&!x.is_current?`<button class="btn ghost sm" data-act="cur" data-id="${x.id}">Set current</button> `:''}<button class="btn danger sm" data-act="del" data-id="${x.id}">Delete</button></td>`:''}</tr>`).join('')}</tbody></table></div>`;
+}
+async function dashboard({force=false}={}){
+  const keys=['years','terms','enrollments','grades','attendance'];
+  await Promise.all(keys.map(k=>list(k,{force}).catch(()=>[])));
+  const {years=[],terms=[],enrollments:en=[],grades:g=[],attendance:a=[]}=S.d;
+  const avg=g.length?(g.reduce((s,x)=>s+ +x.score*+x.coefficient,0)/g.reduce((s,x)=>s+ +x.coefficient,0)).toFixed(2):'—';
+  const cnt=s=>a.filter(x=>x.status===s).length,tot=a.length||1;
+  const term=terms.find(t=>t.is_current);
+  const byStu=en.map(e=>{const gs=g.filter(x=>x.enrollment_id===e.id);return{e,avg:gs.length?gs.reduce((s,x)=>s+ +x.score*+x.coefficient,0)/gs.reduce((s,x)=>s+ +x.coefficient,0):null}}).filter(x=>x.avg!==null).sort((a,b)=>b.avg-a.avg).slice(0,5);
+  const col={present:'var(--ok)',late:'var(--warn)',excused:'var(--mut)',absent:'var(--bad)'};
+  $('#view').innerHTML=`<div class="grid">
+   <div class="stat"><b>${en.filter(e=>e.status==='active').length}</b><span>Active enrollments</span></div>
+   <div class="stat"><b>${avg}</b><span>Weighted average /20</span></div>
+   <div class="stat"><b>${Math.round(cnt('present')/tot*100)}%</b><span>Attendance rate</span></div>
+   <div class="stat"><b style="font-size:18px;padding:5px 0">${esc(term?term.name:'none set')}</b><span>Current term</span></div></div>
+   <div class="card" style="padding:16px;margin-bottom:14px"><b>Attendance breakdown</b>
+    <div class="bar">${['present','late','excused','absent'].map(s=>`<div style="width:${cnt(s)/tot*100}%;background:${col[s]}" title="${s}"></div>`).join('')}</div>
+    <div class="hint">${['present','late','excused','absent'].map(s=>`<span style="color:${col[s]}">●</span> ${s} ${cnt(s)}`).join(' &nbsp; ')}</div></div>
+   <div class="card"><table><thead><tr><th>Top students (weighted avg)</th><th>Avg /20</th></tr></thead><tbody>${byStu.map(x=>`<tr><td>${esc(enrLabel(x.e))}</td><td>${x.avg.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan=2 class="empty">No grades yet</td></tr>'}</tbody></table></div>`;
+}
+
+/* ---------- create form ---------- */
+function openForm(v){
+  const r=R[v];$('#dt').textContent='New '+r.label.replace(/s$/,'');$('#derr').hidden=true;
+  $('#fields').innerHTML=r.fields.map(([n,t,req])=>{
+    const lab=`<label>${head(n)}${req?' *':''}</label>`,nm=`name="${n}"${req?' required':''}`;
+    if(t==='bool') return `<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" name="${n}" style="width:auto"> ${head(n)}</label>`;
+    if(t==='date') return `${lab}<input type="date" ${nm} value="${today()}">`;
+    if(t==='subject'&&S.demo) return `${lab}<select ${nm}>${Object.entries(DEMO_SUBJ).map(([i,l])=>`<option value="${i}">${l}</option>`).join('')}</select>`;
+    if(t==='uuid'||t==='subject') return `${lab}<input ${nm} placeholder="UUID" pattern="[0-9a-fA-F\\-]{36}">${S.demo&&n==='student_id'?`<div class="hint">Demo: <a href="#" data-gen="${n}">generate random UUID</a></div>`:''}`;
+    if(t.startsWith('num:')){const[,mn,mx,st]=t.split(':');return `${lab}<input type="number" ${nm} min="${mn}" max="${mx}" step="${st}"${n==='coefficient'?' placeholder="1"':''}>`}
+    if(Array.isArray(t)) return `${lab}<select ${nm}>${req?'':'<option value=""></option>'}${t.map(o=>`<option>${o}</option>`).join('')}</select>`;
+    if(t.startsWith('sel:')){const k=t.slice(4);return `${lab}<select ${nm}>${(S.d[k]||[]).map(o=>`<option value="${o.id}">${esc(k==='enrollments'?enrLabel(o):o.name)}</option>`).join('')}</select>`}
+    return `${lab}<input ${nm}>`;
+  }).join('');
+  $('#dlg').dataset.v=v;$('#dlg').showModal();
+}
+$('#df').addEventListener('submit',async ev=>{
+  ev.preventDefault();const v=$('#dlg').dataset.v,r=R[v],fd=new FormData(ev.target),body={};
+  for(const [n,t] of r.fields){
+    if(t==='bool'){body[n]=fd.has(n);continue}
+    const val=fd.get(n);if(val===''||val===null) continue;
+    body[n]=String(t).startsWith('num:')?+val:val;
+  }
+  try{await api('POST',r.path,body);$('#dlg').close();toast('Saved');invalidateCache([v,'years','terms','enrollments','audit']);render({force:true})}
+  catch(e){const b=$('#derr');b.textContent=errText(e);b.hidden=false}
+});
+$('#dc').onclick=()=>$('#dlg').close();
+
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest('[data-v],[data-act],[data-gen]');if(!t) return;
+  if(t.dataset.gen){ev.preventDefault();document.querySelector(`[name=${t.dataset.gen}]`).value=uid();return}
+  if(t.dataset.v){if(t.dataset.v===S.view) return;S.view=t.dataset.v;return render()}
+  const a=t.dataset.act,v=S.view;
+  try{
+    if(a==='refresh'){invalidateCache([v]);return render({force:true})}
+    if(a==='new') return openForm(v);
+    if(a==='del'){if(!confirm('Delete this record?')) return;await api('DELETE',R[v].path+'/'+t.dataset.id);toast('Deleted');invalidateCache([v,'audit']);return render({force:true})}
+    if(a==='cur'){await api('POST',R[v].path+'/'+t.dataset.id+'/set-current');toast('Current term updated');invalidateCache(['terms','audit']);return render({force:true})}
+  }catch(e){toast(errText(e).split('\n')[0])}
+});
+
+/* ---------- auth ---------- */
+function enter(){$('#login').style.display='none';$('#app').classList.add('on');$('#who').textContent=S.demo?'Demo mode':(S.user?.email||'');buildNav();render({force:true})}
+function logout(){S.token='';S.demo=false;S.d={};S.cache={};$('#app').classList.remove('on');$('#login').style.display='grid'}
+$('#out').onclick=async()=>{try{if(!S.demo) await api('POST','/auth/logout')}catch{}logout()};
+$('#demoBtn').onclick=()=>{S.demo=true;S.user={email:'demo@school.test'};seedDemo();enter()};
+$('#lf').addEventListener('submit',async ev=>{
+  ev.preventDefault();S.base=$('#base').value.trim();S.demo=false;const eb=$('#lerr');eb.hidden=true;
+  try{localStorage.setItem('erp_base',S.base)}catch{}
+  try{
+    const r=await api('POST','/auth/login',{email:$('#email').value,password:$('#pw').value});
+    S.token=r.token;S.user=r.user;enter();
+  }catch(e){eb.hidden=false;eb.textContent=e instanceof TypeError?'Could not reach the API. Check the URL, that the server is running, and that CORS_ALLOWED_ORIGINS includes this page\'s origin (open this file via http://localhost:5173 rather than file://).':errText(e)}
+});
+try{const b=localStorage.getItem('erp_base');if(b)$('#base').value=b}catch{}
+</script>
+</body>
+</html>
