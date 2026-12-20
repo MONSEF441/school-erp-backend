@@ -1,7 +1,3 @@
-## Quickstart (Docker, PostgreSQL 16 & Laravel 11)
-
-```markdown
-## Quickstart
 
 ### 1. Clone & Configure Environment
 ```bash
